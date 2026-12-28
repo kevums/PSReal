@@ -179,7 +179,7 @@ While 1080p frame packing is active, **Options → Video → 3D → 1080p FP wor
 
 **1080 OU edges → Smooth** renders each eye at 1920×1080 and averages the rows into its 1920×540 half of the OU signal. Fine horizontal lines and distant oblique textures benefit most. This uses more RSX memory and GPU time, and overrides reduced world resolution in that mode. **Fast** restores the original half-height path on restart. Smooth falls back to Fast if the eye targets cannot be allocated. This setting does not repair intersecting meshes or change the underlying art.
 
-The [Reunion test report](psreal-reunion-verification.md) records the physical console timing, emulator tests, and limitations.
+The [Reunion test report](https://github.com/kevums/Morrowind-HD/blob/main/docs/psreal-reunion-verification.md) records the physical console timing, emulator tests, and limitations.
 
 ## Guard Orders build for v4.93
 
@@ -353,7 +353,7 @@ In the bodyguard trial, Heddvild closed the gap to the player from 1,063 to 657 
 
 In the v4.43 RPCS3 jobs check, Heddvild walked about 994 game units to collect two loose comberries. The player received both when she returned, and four merchant-owned berries remained in place. In the service checks, a healing potion left her inventory and the player reached 45 health. One hammer charge raised an equipped iron cuirass from 10 to 58 condition. These game tests used a private save and controlled negotiation responses. The packaged Windows companion was tested separately with the starter language model. Jobs and inventory results (original local evidence) · Delivery in dialogue (original local evidence)
 
-In the v4.42 RPCS3 dialogue check, a controller-typed turn raised Heddvild’s test PSReal score from 73 to 75. Disabling the companion displayed the native 45, and reconnecting restored 75. The microphone checks used a virtual input for recorded speech and a separate run with the input disabled. Dialogue and screenshots (original local evidence) · [Microphone test results](../reports/runtime/psreal-v442-microphone/capture-and-controls.json)
+In the v4.42 RPCS3 dialogue check, a controller-typed turn raised Heddvild’s test PSReal score from 73 to 75. Disabling the companion displayed the native 45, and reconnecting restored 75. The microphone checks used a virtual input for recorded speech and a separate run with the input disabled. Dialogue and screenshots (original local evidence) · Microphone test results (original local evidence)
 
 From the repository root, run `python tools/playstation_real/app.py` with Python 3.12 or newer and Tk. Run `python -m unittest discover -s tools/playstation_real/tests` for the desktop tests. In a host CMake build with `BUILD_TESTING=ON`, build `psreal_voice_test`, `psreal_reconnect_test` and `psreal_lifecycle_test`, then run `ctest -R '^psreal_' --output-on-failure` from the build directory. The Windows release uses PyInstaller in windowed one-file mode. The Mac bundles include their matching CPython and Tk runtimes. The packaging recipe is in `tools/playstation_real/package_macos.py`.
 
@@ -367,4 +367,3 @@ python3 -B tools/build_psreal_lifecycle.py death
 python3 -B tools/build_psreal_mic.py
 python3 -B tools/build_psreal_update.py --revision local
 ```
-
