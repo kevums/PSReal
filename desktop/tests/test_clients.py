@@ -1,3 +1,4 @@
+import gc
 import sys
 import tempfile
 import unittest
@@ -70,6 +71,8 @@ class ClientWindowTests(unittest.TestCase):
         except tk.TclError as exc:
             self.skipTest(f"Tk display unavailable: {exc}")
         ui.withdraw()
+        # Collect Tk callback cycles on the main thread after destroying the root.
+        self.addCleanup(gc.collect)
         self.addCleanup(ui.destroy)
         with tempfile.TemporaryDirectory() as tmp, patch.object(app, "data_dir", return_value=Path(tmp)):
             window = app.Window(ui)
