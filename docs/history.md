@@ -22,7 +22,7 @@ Install **Morrowind-HD-PS3-v5.03-Trail-Guide.pkg** over 5.02. Close the previous
 
 These directions apply to all joined PSReal expeditions and active OpenMW escort or follow orders targeting your character. For a joined party or an escort leading the way, wait until they board, book your own passage and meet them at the same stop. Keep a hired companion or other follower close at the ticket counter so the game's travel service includes them. Combat, occupied seats, custom quest scripts and the space available can limit movement.
 
-Travelers prefer connected paths, gentle slopes and space around placed rocks. The companion also plans approaches in areas without any marked paths. When the game reconnects, the current physical position takes precedence over an older camping estimate. See the [field results and verification](https://github.com/kevums/Morrowind-HD/blob/main/docs/v503-trail-guide.md).
+Travelers prefer connected paths, gentle slopes and space around placed rocks. The companion also plans approaches in areas without any marked paths. When the game reconnects, the current physical position takes precedence over an older camping estimate. See the [field results and verification](v503-trail-guide.md).
 
 ## PSReal 5.00 – Journeys
 
@@ -179,7 +179,7 @@ While 1080p frame packing is active, **Options → Video → 3D → 1080p FP wor
 
 **1080 OU edges → Smooth** renders each eye at 1920×1080 and averages the rows into its 1920×540 half of the OU signal. Fine horizontal lines and distant oblique textures benefit most. This uses more RSX memory and GPU time, and overrides reduced world resolution in that mode. **Fast** restores the original half-height path on restart. Smooth falls back to Fast if the eye targets cannot be allocated. This setting does not repair intersecting meshes or change the underlying art.
 
-The [Reunion test report](https://github.com/kevums/Morrowind-HD/blob/main/docs/psreal-reunion-verification.md) records the physical console timing, emulator tests, and limitations.
+The [Reunion test report](psreal-reunion-verification.md) records the physical console timing, emulator tests, and limitations.
 
 ## Guard Orders build for v4.93
 
