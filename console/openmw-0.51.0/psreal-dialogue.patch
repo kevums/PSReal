@@ -1,0 +1,126 @@
+--- a/apps/openmw/mwgui/dialogue.cpp
++++ b/apps/openmw/mwgui/dialogue.cpp
+@@ -33,6 +33,7 @@
+ 
+ #include "bookpage.hpp"
+ #include "textcolours.hpp"
++#include <platform/ps3/real/Dialogue.hpp>
+ 
+ namespace MWGui
+ {
+@@ -415,6 +416,14 @@
+         if (mGoodbye || dialogueManager->isInChoice())
+             return;
+ 
++        if (topic == OpenMWPS3::Real::TypeTopic && OpenMWPS3::Real::configuration().enabled
++            && mPtr.getType() == ESM::NPC::sRecordId)
++        {
++            OpenMWPS3::Real::type(mMainWidget);
++            if (OpenMWPS3::Real::layoutInput(mMainWidget, mHistory->getParent(), mScrollBar)) updateHistory();
++            return;
++        }
++
+         const MWWorld::Store<ESM::GameSetting>& gmst
+             = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
+ 
+@@ -439,7 +448,10 @@
+         else if (topic == sPersuasion)
+             mPersuasionDialog.setVisible(true);
+         else if (topic == sCompanionShare)
+-            MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Companion, mPtr);
++        {
++            if (isCompanion())
++                MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_Companion, mPtr);
++        }
+         else if (!dialogueManager->checkServiceRefused(mCallback.get()))
+         {
+             if (topic == sBarter
+@@ -476,6 +488,9 @@
+             return;
+         }
+ 
++        OpenMWPS3::Real::closeDialogue(mMainWidget);
++        if (OpenMWPS3::Real::layoutInput(mMainWidget, mHistory->getParent(), mScrollBar)) updateHistory();
++        OpenMWPS3::Real::startDialogue(actor);
+         bool sameActor = (mPtr == actor);
+         if (!sameActor)
+         {
+@@ -547,6 +562,8 @@
+ 
+     void DialogueWindow::onClose()
+     {
++        OpenMWPS3::Real::closeDialogue(mMainWidget);
++        if (OpenMWPS3::Real::layoutInput(mMainWidget, mHistory->getParent(), mScrollBar)) updateHistory();
+         if (MWBase::Environment::get().getWindowManager()->containsMode(GM_Dialogue))
+             return;
+         // Reset history
+@@ -618,6 +635,9 @@
+ 
+         if (isCompanion())
+             mTopicsList->addItem(gmst.find("sCompanionShare")->mValue.getString());
++
++        if (mPtr.getType() == ESM::NPC::sRecordId && OpenMWPS3::Real::configuration().enabled)
++            mTopicsList->addItem(OpenMWPS3::Real::TypeTopic);
+ 
+         if (mTopicsList->getItemCount() > 0)
+             mTopicsList->addSeparator();
+@@ -776,6 +796,7 @@
+ 
+     void DialogueWindow::addResponse(std::string_view title, std::string_view text, bool needMargin)
+     {
++        OpenMWPS3::Real::remember(text);
+         mHistoryContents.push_back(std::make_unique<Response>(text, title, needMargin));
+         updateHistory();
+     }
+@@ -802,11 +823,19 @@
+ 
+             dispositionVisible = true;
+             mDispositionBar->setProgressRange(100);
+-            mDispositionBar->setProgressPosition(
+-                MWBase::Environment::get().getMechanicsManager()->getDerivedDisposition(mPtr));
+-            mDispositionText->setCaption(
+-                MyGUI::utility::toString(MWBase::Environment::get().getMechanicsManager()->getDerivedDisposition(mPtr))
+-                + std::string("/100"));
++            if (OpenMWPS3::Real::configuration().enabled)
++            {
++                const int score = OpenMWPS3::Real::relationship;
++                mDispositionBar->setProgressPosition(score >= 0 ? score : 0);
++                mDispositionText->setCaption(score >= 0 ? "PSReal " + std::to_string(score) + "/100"
++                    : (score == -2 ? "PSReal unavailable" : "PSReal ..."));
++            }
++            else
++            {
++                const auto score = MWBase::Environment::get().getMechanicsManager()->getDerivedDisposition(mPtr);
++                mDispositionBar->setProgressPosition(score);
++                mDispositionText->setCaption(MyGUI::utility::toString(score) + "/100");
++            }
+         }
+ 
+         if (mDispositionBar->getVisible() != dispositionVisible)
+@@ -829,6 +858,17 @@
+         if (mPtr.isEmpty())
+             return;
+ 
++        const auto& env = MWBase::Environment::get();
++        if (OpenMWPS3::Real::layoutInput(mMainWidget, mHistory->getParent(), mScrollBar)) updateHistory();
++        OpenMWPS3::Real::frame(*this, mPtr, mKeywords, env.getWindowManager()->getMode() == GM_Dialogue,
++            !mPersuasionDialog.isVisible() && !env.getDialogueManager()->isGoodbye() && !env.getDialogueManager()->isInChoice());
++        if (OpenMWPS3::Real::updateGuardTopics)
++        {
++            OpenMWPS3::Real::updateGuardTopics = false;
++            updateTopics();
++        }
++        std::string realTitle;
++        if (OpenMWPS3::Real::titleChanged(realTitle, mPtr)) setTitle(realTitle);
+         updateDisposition();
+         deleteLater();
+ 
+@@ -882,7 +922,7 @@
+ 
+     bool DialogueWindow::isCompanion()
+     {
+-        return isCompanion(mPtr);
++        return isCompanion(mPtr) || OpenMWPS3::Real::guardAvailable(mPtr);
+     }
+ 
+     bool DialogueWindow::isCompanion(const MWWorld::Ptr& actor)
